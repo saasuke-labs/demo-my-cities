@@ -3,7 +3,7 @@ dist/
 
 # Local Gengo build (see `just init`)
 .bin/
-.gengo/
+.gengo-home/
 
 # Local manifest overrides
 *.local.yaml

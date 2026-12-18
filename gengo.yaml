@@ -10,7 +10,7 @@ metadata:
   description: A six-city travel notebook, built to show what Gengo, Nagare and Kotomi can do together.
   # Only used for absolute URLs in social cards. Every link in the site is relative.
   site-url: https://saasuke-labs.com/demo-my-cities/
-  # Kotomi is not released yet. Leave kotomi-url empty to show the preview
+  # No Kotomi server is connected yet. Leave kotomi-url empty to show the preview
   # block; set it to your Kotomi server to load the real widget.
   kotomi-url: ""
   kotomi-site: my-cities
