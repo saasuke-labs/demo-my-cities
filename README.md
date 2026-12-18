@@ -4,7 +4,7 @@ A six-city travel notebook, and a demo of three [Saasuke Labs](https://saasuke-l
 
 - **[Gengo](https://github.com/saasuke-labs/gengo)** generates the site from Markdown, HTML templates and one YAML manifest, and fetches each city's weather while it builds.
 - **[Nagare](https://github.com/saasuke-labs/nagare)** draws every chart and diagram from text blocks inside the Markdown.
-- **[Kotomi](https://github.com/saasuke-labs/kotomi)** provides comments and reactions. It is not released yet, so the site shows a labelled preview until a server is configured.
+- **[Kotomi](https://github.com/saasuke-labs/kotomi)** provides comments and reactions. It is in beta (v0.1.0-beta.1) and this demo has no Kotomi server connected yet, so the site shows a labelled preview until one is configured.
 
 Live at **https://saasuke-labs.com/demo-my-cities/** once GitHub Pages is enabled for this repository (see [Publishing](#publishing)).
 
@@ -12,22 +12,22 @@ The site explains itself: the [How it's made](content/how-its-made/index.md) pag
 
 ## Run it locally
 
-You need Go 1.24 or newer, and [just](https://github.com/casey/just) if you want the shortcuts.
+You need `curl`, and [just](https://github.com/casey/just) if you want the shortcuts. No Go toolchain is needed.
 
 ```sh
-just init    # builds the pinned Gengo into ./.bin
+just init    # installs the pinned Gengo release into ./.bin
 just serve   # generates ./dist and serves it at http://localhost:3000
 ```
 
 Without `just`:
 
 ```sh
-git clone https://github.com/saasuke-labs/gengo && (cd gengo && go build -o gengo ./cmd/main.go)
-./gengo/gengo generate --manifest gengo.yaml --output dist --plain
-./gengo/gengo serve --site dist --watch
+curl -fsSL https://raw.githubusercontent.com/saasuke-labs/gengo/v0.0.16/install/install.sh | VERSION=0.0.16 bash
+gengo generate --manifest gengo.yaml --output dist --plain
+gengo serve --site dist --watch
 ```
 
-The site needs Gengo features that are on its main branch but not in a tagged release yet (front matter, `content` file lists and `sources`), which is why it builds Gengo from a pinned commit instead of using the install script. The commit is set in two places: `justfile` and `.github/workflows/deploy.yml`.
+The install script puts `gengo` in `~/.local/bin` (it needs `curl` and `jq`). The site is pinned to Gengo 0.0.16, which carries Nagare 0.0.15, so a new release never changes the site by surprise. The version is set in two places: `justfile` and `.github/workflows/deploy.yml`. To upgrade, change both and rebuild.
 
 The build calls [Open-Meteo](https://open-meteo.com/) once per city. If it cannot be reached, the build still succeeds and the weather card and forecast chart are replaced by a sentence saying so.
 

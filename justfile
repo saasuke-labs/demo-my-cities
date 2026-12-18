@@ -1,7 +1,7 @@
 # My Cities: build and preview commands. Run `just` to list them.
 
-# The Gengo commit this site is built with (same as .github/workflows/deploy.yml).
-gengo_ref := "229501850b81e0a289c8ff8c58fedef150ad2507"
+# The Gengo release this site is built with (same as .github/workflows/deploy.yml).
+gengo_version := "0.0.16"
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -10,12 +10,14 @@ export PATH := justfile_directory() + "/.bin:" + env_var("PATH")
 default:
     @just --list
 
-# Build the pinned Gengo into ./.bin (needs Go 1.24 or newer)
+# Install the pinned Gengo release into ./.bin (needs curl)
 init:
-    rm -rf .gengo
-    git clone https://github.com/saasuke-labs/gengo .gengo
-    cd .gengo && git checkout {{gengo_ref}} && go build -o ../.bin/gengo ./cmd/main.go
-    rm -rf .gengo
+    rm -rf .bin && mkdir -p .bin
+    curl -fsSL "https://raw.githubusercontent.com/saasuke-labs/gengo/v{{gengo_version}}/install/install.sh" \
+      | VERSION="{{gengo_version}}" HOME="$PWD/.gengo-home" bash
+    mv .gengo-home/.local/bin/gengo .bin/gengo
+    rm -rf .gengo-home
+    .bin/gengo version
 
 # Generate the site into ./dist
 build:

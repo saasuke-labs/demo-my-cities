@@ -55,12 +55,10 @@ One binary: `gengo`. Nagare is compiled into it, so there is nothing else to ins
 curl -fsSL https://raw.githubusercontent.com/saasuke-labs/gengo/main/install/install.sh | bash
 ```
 
-This site uses three things that are on Gengo’s main branch and not yet in a tagged release: front matter, `content` file lists and `sources`. Until the next release, build Gengo from source instead (you need Go 1.24 or newer):
+The script installs the latest release into `~/.local/bin`. This site pins the version it was written against, so a new Gengo never changes it by surprise: the build uses `VERSION=0.0.16`, which carries Nagare 0.0.15.
 
 ```bash
-git clone https://github.com/saasuke-labs/gengo
-cd gengo
-go build -o gengo ./cmd/main.go
+curl -fsSL https://raw.githubusercontent.com/saasuke-labs/gengo/main/install/install.sh | VERSION=0.0.16 bash
 ```
 
 Then two commands cover the whole workflow:
@@ -398,12 +396,14 @@ db:Database(x:650,y:145,w:140,h:130)
 @kotomi(title: "Kotomi", icon: "golang", port: 8080)
 @db(title: "comments", engine: "SQLite")
 
-reader.e --> pages.w
-reader.e --> kotomi.w
-kotomi.e --> db.w
+@reader.request(target: @pages)
+@reader.request(target: @kotomi)
+@kotomi.request(target: @db)
 ```
 
-**Kotomi is not released yet**, so on this demo the block under each city is a labelled mock-up. The wiring is already in place, though. `city.html` checks one value from the manifest and loads the real widget when it is set:
+This diagram has no hand-drawn arrows. Each one is an action, such as `@reader.request(target: @kotomi)`, and Nagare picks the sides to join from where the boxes sit. A `response` action draws the same arrow dashed.
+
+Kotomi is in beta, and **this demo has no Kotomi server connected yet**, so the block under each city is a labelled mock-up. The wiring is already in place, though. `city.html` checks one value from the manifest and loads the real widget when it is set:
 
 ```html
 {{ $kotomi := index .Metadata "kotomi-url" }}
@@ -428,9 +428,10 @@ Each page needs a stable identifier for its thread. Here it is the `slug` from t
 To turn it on for your own site:
 
 1. Run Kotomi (`docker build -t kotomi .` in its repository, then `docker run -p 8080:8080 -v kotomi-data:/app/data kotomi`).
-2. Create a site in its admin panel and note the site ID.
-3. Set `CORS_ALLOWED_ORIGINS` on the server to your site’s origin.
-4. Put the server’s URL and the site ID in `gengo.yaml` under `metadata`, and rebuild.
+2. Create a site in its admin panel and note the site ID. The admin panel needs an Auth0 application (`AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`).
+3. Choose how readers sign in, on the site’s authentication page: Kotomi’s own sign-in, or tokens issued by your site. Until that is set, Kotomi shows comments but refuses new ones.
+4. Set `CORS_ALLOWED_ORIGINS` on the server to your site’s origin.
+5. Put the server’s URL and the site ID in `gengo.yaml` under `metadata`, and rebuild.
 
 The [Kotomi documentation](https://saasuke-labs.com/kotomi/) covers moderation, sign-in for readers and the rest.
 
@@ -451,7 +452,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # …build gengo from a pinned commit…
+      - run: curl -fsSL https://raw.githubusercontent.com/saasuke-labs/gengo/main/install/install.sh | VERSION=0.0.16 bash
       - run: gengo generate --manifest gengo.yaml --output dist --plain
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -464,7 +465,7 @@ The subdirectory comes for free. `saasuke-labs.com` is the organisation’s GitH
 
 ## Make your own
 
-1. **Install Gengo**, or build it from source as shown [above](#what-you-need).
+1. **Install Gengo** with the one-line script shown [above](#what-you-need).
 2. **Copy the skeleton.** Fork [demo-my-cities](https://github.com/saasuke-labs/demo-my-cities), or start from an empty folder with a `gengo.yaml`, a `layouts/layout.html` containing `{{ .HTML }}` and one Markdown file.
 3. **Write a page.** Put a title and whatever your design needs in the front matter, then write.
 4. **Draw something.** Add a `nagare` block to the Markdown. The [Nagare documentation](https://saasuke-labs.com/nagare/) lists the components and chart options.
